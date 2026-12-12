@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaSmall Finance Bank | Digital Banking Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-xl shadow">
+                    N
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight leading-none">NovaSmall Finance</h1>
+                    <p class="text-xs text-slate-400 mt-0.5">Real-Time Digital Core Banking</p>
+                </div>
+            </div>
+            <div id="nav-user-area" class="hidden flex items-center space-x-4">
+                <span id="nav-user-name" class="text-sm text-slate-300 hidden sm:inline"></span>
+                <button onclick="logout()" class="bg-slate-800 hover:bg-rose-600 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+
+        <!-- AUTH VIEW -->
+        <section id="auth-view" class="max-w-md mx-auto mt-6">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="flex border-b border-slate-200">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="w-1/2 py-3.5 text-sm font-semibold text-emerald-700 border-b-2 border-emerald-600 bg-emerald-50/40">
+                        Customer Login
+                    </button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="w-1/2 py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800">
+                        Open New Account
+                    </button>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="aarav@novabank.in"
+                               class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                               class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg shadow transition text-sm">
+                        Access Online Banking
+                    </button>
+
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <p class="font-semibold text-slate-700 mb-1">Quick Demo Credentials:</p>
+                        <div class="flex justify-between bg-slate-50 p-2 rounded border border-slate-200">
+                            <span><code>aarav@novabank.in</code> / <code>Pass@123</code></span>
+                            <button type="button" onclick="fillDemo('aarav@novabank.in')" class="text-emerald-600 font-semibold hover:underline">Fill</button>
+                        </div>
+                        <div class="flex justify-between bg-slate-50 p-2 rounded border border-slate-200 mt-1.5">
+                            <span><code>priya@novabank.in</code> / <code>Pass@123</code></span>
+                            <button type="button" onclick="fillDemo('priya@novabank.in')" class="text-emerald-600 font-semibold hover:underline">Fill</button>
+                        </div>
+                    </div>
+                </form>
+
+                <form id="register-form" onsubmit="handleRegister(event)" class="p-6 space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Legal Name</label>
+                        <input type="text" id="reg-name" required placeholder="Rohan Verma"
+                               class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email</label>
+                            <input type="email" id="reg-email" required placeholder="rohan@example.com"
+                                   class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Mobile Number</label>
+                            <input type="text" id="reg-phone" required placeholder="+91 98765 43210"
+                                   class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Account Type</label>
+                            <select id="reg-type" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm bg-white">
+                                <option value="SAVINGS">Savings Account</option>
+                                <option value="CURRENT">Business Current</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password (min 6)</label>
+                            <input type="password" id="reg-password" required minlength="6" placeholder="Create password"
+                                   class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg shadow transition text-sm">
+                        Open Account Instantly (+₹1,000 Bonus)
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboard-view" class="hidden space-y-6">
+
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-2xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span id="dash-type" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">SAVINGS</span>
+                        <span class="text-xs text-slate-400">IFSC: NOVA0001001</span>
+                    </div>
+                    <h2 id="dash-name" class="text-2xl sm:text-3xl font-bold mt-2">Account Holder</h2>
+                    <p class="text-sm text-slate-300 mt-1 flex items-center space-x-2">
+                        <span>A/C No:</span>
+                        <code id="dash-acc-num" class="font-mono text-base font-semibold text-emerald-300 tracking-wider">100100000000</code>
+                        <button onclick="copyAccNum()" class="text-xs bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded transition">Copy</button>
+                    </p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-5 min-w-[240px]">
+                    <p class="text-xs uppercase tracking-wider text-slate-300">Available Clear Balance</p>
+                    <p id="dash-balance" class="text-3xl sm:text-4xl font-bold text-white mt-1">₹0.00</p>
+                    <p class="text-xs text-emerald-300 mt-1.5 flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> Real-Time Ledger Active
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center justify-between">
+                        <span>Instant Fund Transfer</span>
+                        <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">IMPS / Internal</span>
+                    </h3>
+                    <form onsubmit="handleTransfer(event)" class="mt-4 space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Beneficiary Account No.</label>
+                            <div class="flex space-x-2">
+                                <input type="text" id="tx-to-acc" required placeholder="100100000002" onblur="verifyBeneficiary()"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <button type="button" onclick="verifyBeneficiary()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-xs font-semibold rounded-lg text-slate-700">
+                                    Verify
+                                </button>
+                            </div>
+                            <p id="beneficiary-name" class="text-xs mt-1 text-emerald-700 font-medium hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Amount (₹)</label>
+                            <input type="number" step="0.01" min="1" id="tx-amount" required placeholder="500.00"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Remarks (Optional)</label>
+                            <input type="text" id="tx-remarks" placeholder="Invoice payment / Rent"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+                            Send Money Now
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center justify-between">
+                        <span>Deposit Funds</span>
+                        <span class="text-xs font-medium text-sky-600 bg-sky-50 px-2 py-0.5 rounded">Credit</span>
+                    </h3>
+                    <form onsubmit="handleDeposit(event)" class="mt-4 space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Deposit Amount (₹)</label>
+                            <input type="number" step="0.01" min="1" id="dep-amount" required placeholder="2500.00"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Source / Reference</label>
+                            <input type="text" id="dep-remarks" placeholder="Cash Counter / UPI Top-up"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+                            Credit Account
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center justify-between">
+                        <span>Withdraw Funds</span>
+                        <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Debit</span>
+                    </h3>
+                    <form onsubmit="handleWithdraw(event)" class="mt-4 space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Withdrawal Amount (₹)</label>
+                            <input type="number" step="0.01" min="1" id="wd-amount" required placeholder="1000.00"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Channel / Note</label>
+                            <input type="text" id="wd-remarks" placeholder="Branch Teller / ATM"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm shadow transition">
+                            Withdraw Cash
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800">Account Statement & Live Ledger</h3>
+                        <p class="text-xs text-slate-500">Showing latest 50 real-time transactions</p>
+                    </div>
+                    <button onclick="loadDashboard()" class="text-xs font-semibold text-emerald-700 hover:bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 transition">
+                        Refresh Ledger
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-6">Date & Time</th>
+                                <th class="py-3 px-4">Ref ID</th>
+                                <th class="py-3 px-4">Description</th>
+                                <th class="py-3 px-4">Type</th>
+                                <th class="py-3 px-4 text-right">Amount</th>
+                                <th class="py-3 px-6 text-right">Closing Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="divide-y divide-slate-100 text-sm">
+                            <tr><td colspan="6" class="py-8 text-center text-slate-400">No transactions yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        NovaSmall Finance Core Banking Engine • Powered by Spring Boot & H2 Persistent Ledger
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
